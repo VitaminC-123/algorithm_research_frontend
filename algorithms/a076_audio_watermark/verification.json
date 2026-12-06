@@ -1,0 +1,54 @@
+[
+  {
+    "case": "remove_start_5s",
+    "seconds": 32.279,
+    "matched_segments": 106,
+    "extracted_bits": 3392,
+    "errors": 0
+  },
+  {
+    "case": "middle_10_20s",
+    "seconds": 11.892,
+    "matched_segments": 42,
+    "extracted_bits": 1344,
+    "errors": 0
+  },
+  {
+    "case": "retain_last_3s",
+    "seconds": 2.761,
+    "matched_segments": 11,
+    "extracted_bits": 352,
+    "errors": 0
+  },
+  {
+    "case": "two_clips",
+    "seconds": 11.571,
+    "matched_segments": 24,
+    "extracted_bits": 768,
+    "errors": 0
+  },
+  {
+    "case": "silence",
+    "rejected": true,
+    "reason": "没有找到达到阈值的完整音频段"
+  },
+  {
+    "case": "too_short",
+    "rejected": true,
+    "reason": "剩余音频短于一个完整嵌入段，无法恢复"
+  },
+  {
+    "case": "independent_signal_random_watermark_retain_3s",
+    "errors": 0,
+    "matched_segments": 12,
+    "extracted_bits": 384
+  },
+  {
+    "case": "http_embed_extract_download",
+    "passed": true
+  },
+  {
+    "case": "http_invalid_method",
+    "passed": true
+  }
+]

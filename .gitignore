@@ -13,3 +13,13 @@ models/
 *.pt
 *.pth
 *.safetensors
+
+# A076 Python project
+__pycache__/
+*.py[cod]
+.venv/
+.venv-test/
+venv/
+**/crop_key.txt
+**/results/*/key.txt
+**/results/demo_key_check.txt
