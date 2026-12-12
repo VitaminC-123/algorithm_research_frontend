@@ -8,13 +8,13 @@
 
 健康检查为 http://119.3.211.76:8000/health，算法接口为 http://119.3.211.76:8000/process，method_id 为 a076_audio_watermark。公网健康检查、上传中间 10 秒裁剪样例、恢复全部 4096 位水印和下载结果均已实测通过，BER 为 0。记录见 public_verification.json。
 
-成员 A 可用本包 public 中的配置和真实样例接入本地运行的课程前端。当前接口使用 HTTP。若课程前端使用 HTTPS，需先为服务配置 HTTPS，才能完成该页面的浏览器调用。实际课程前端联调还需与 A 完成。
+成员 A 可用仓库 public 中的配置和真实样例接入本地运行的课程前端。当前接口使用 HTTP。若课程前端使用 HTTPS，需先为服务配置 HTTPS，才能完成该页面的浏览器调用。实际课程前端联调记录见仓库根目录 results/integration_test_2026-12-06。
 
 服务器维护命令为 systemctl status a076、systemctl restart a076，日志命令为 journalctl -u a076 -n 50。以下早期部署章节保留了初始设置步骤，实际部署状态以上述记录为准。
 
 ## 第一次运行
 
-解压后在本目录打开 PowerShell。需要 Python 3.12 及 NumPy。
+解压后在本目录打开 PowerShell。支持 Python 3.10 及以上版本和 NumPy。
 
 ```powershell
 py -m pip install -r requirements.txt
@@ -36,6 +36,8 @@ py server.py
 也支持直接通过 multipart 的 watermark、key 文件字段上传 TXT，供命令行使用。原始 WAV 与待提取 WAV 为 44.1 kHz、16 位、单声道 PCM。原始音频约 23.8–120 秒，初始嵌入强度固定。待提取音频应保留至少一个可正确匹配的完整嵌入段。
 
 ## 命令行提取队友样例
+
+从 GitHub 新下载后，在当前目录先运行 py prepare_demo.py。它从仓库公开样例生成命令所需的 WAV、水印和配套密钥，保留已有文件。py verify.py 也会自动准备材料。
 
 ```powershell
 py crop_extract.py extract data/original/original.wav data/cropped/marked_middle.wav crop_key.txt middle.txt --expected watermark/watermark.txt

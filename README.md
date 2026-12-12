@@ -182,7 +182,7 @@ npm test
 
 ### 6.2 算法服务运行
 
-算法服务需要 Python 3.12 及项目依赖。
+算法服务支持 Python 3.10 及以上版本和项目依赖。云端使用 Python 3.10，本次本地复跑使用 Python 3.13。
 
 进入算法目录：
 
@@ -202,6 +202,12 @@ py server.py
 `http://127.0.0.1:8000/health`
 
 注意：上述命令用于本地运行算法服务。课程前端当前配置连接的是已部署的云端 API。
+
+### 6.3 从新下载的仓库复跑
+
+在算法目录安装依赖后，运行 py prepare_demo.py，再运行 py verify.py。准备脚本从仓库 public/samples 中的 WAV 和方法配置中的水印生成本地材料和配套密钥，已有文件会保留。verify.py 也会自动完成准备，成功后显示 All checks passed。
+
+服务器通过 systemd 服务 a076 运行，项目目录为 /root/a076。服务状态用 systemctl status a076 检查，更新后用 systemctl restart a076 重启，日志用 journalctl -u a076 -n 50 查看。
 
 ## 7. 项目文件说明
 

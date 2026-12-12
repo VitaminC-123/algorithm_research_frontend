@@ -10,12 +10,14 @@ from urllib.error import HTTPError
 import numpy as np
 
 import server
+from prepare_demo import prepare
 from crop_extract import recover
 from watermark import chaotic_mask, embed, read_bits, read_wav
 from crop_extract import m_sequence
 
 
 ROOT = Path(__file__).resolve().parent
+prepare()
 original = read_wav(ROOT / "data/original/original.wav")
 marked = read_wav(ROOT / "data/watermarked/marked.wav")
 expected = read_bits(ROOT / "watermark/watermark.txt")

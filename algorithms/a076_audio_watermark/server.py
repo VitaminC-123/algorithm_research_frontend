@@ -112,6 +112,7 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(503, {"error": "算法正在处理另一请求，请稍后重试"})
             return
         folder = None
+        owns_lock = True
         try:
             raw = self.rfile.read(size)
             message = BytesParser(policy=policy.default).parsebytes(
@@ -159,6 +160,10 @@ class Handler(BaseHTTPRequestHandler):
             report["elapsed_seconds"] = round(time.perf_counter() - started, 3)
             (folder / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
             artifacts.append(("json", "处理报告", "report.json"))
+            for path in folder.glob("input_*"):
+                path.unlink(missing_ok=True)
+            LOCK.release()
+            owns_lock = False
             self.respond(200, {"message": "处理完成", "artifacts": [
                 {"kind": kind, "label": label, "filename": filename,
                  "url": f"{PUBLIC_BASE}/files/{task}/{filename}"}
@@ -173,7 +178,8 @@ class Handler(BaseHTTPRequestHandler):
             if folder:
                 for path in folder.glob("input_*"):
                     path.unlink(missing_ok=True)
-            LOCK.release()
+            if owns_lock:
+                LOCK.release()
 
 
 if __name__ == "__main__":

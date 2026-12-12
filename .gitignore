@@ -23,3 +23,5 @@ venv/
 **/crop_key.txt
 **/results/*/key.txt
 **/results/demo_key_check.txt
+algorithms/a076_audio_watermark/data/
+algorithms/a076_audio_watermark/watermark/
