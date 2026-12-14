@@ -124,24 +124,30 @@ DOI：10.1109/TIFS.2023.3236456
 
 主要接入内容包括：
 
-- `public/methods/a076_audio_watermark.json`：A076 方法配置。
-- `public/methods/index.json`：方法目录索引。
-- `public/samples/a076_audio_watermark/`：原始音频与带水印音频样例。
-- `algorithms/a076_audio_watermark/`：算法源代码、接口服务及实验结果。
+- `public/methods/a076_audio_watermark.json`：A076 方法配置，定义算法输入项、参数及 API 接口信息。
+- `public/methods/index.json`：方法目录索引，用于将 A076 添加到课程平台的方法列表中。
+- `public/samples/a076_audio_watermark/`：实验样例，包括原始音频、带水印音频和原始水印数据。
+- `algorithms/a076_audio_watermark/`：算法源代码、接口服务、部署文件及实验结果。
 
-前端根据方法配置生成输入区域和参数表单，并通过 HTTP API 调用云端算法服务。
+前端根据方法配置自动生成输入区域和参数表单，并通过 HTTP API 调用云端算法服务，实现音频水印嵌入（Embed）和提取（Extract）。
+
+用户可以通过课程平台上传音频及相关数据，执行算法处理，并下载处理结果和实验报告。
 
 ### 5.2 云端 API
 
-成员 B 已将算法服务部署至华为云 Ubuntu 22.04 环境。
+成员 B 已将算法服务部署至华为云 Ubuntu 22.04 环境，并通过 HTTP API 提供水印嵌入和提取功能。
 
-- 健康检查：`http://119.3.211.76:8000/health`
-- 算法接口：`http://119.3.211.76:8000/process`
+- 服务健康检查（GET）：`http://119.3.211.76:8000/health`
+- 算法处理接口（POST）：`http://119.3.211.76:8000/process`
 - Method ID：`a076_audio_watermark`
 
-当前 API 使用 HTTP，尚未配置 HTTPS。
+其中，`/health` 用于检查服务运行状态，`/process` 用于接收音频文件及相关参数，并执行水印嵌入或提取操作。
+
+当前 API 使用 HTTP，尚未配置 HTTPS。若课程平台前端通过 HTTPS 访问，则需要进一步配置 HTTPS 接口，以满足浏览器的安全访问要求。
 
 ### 5.3 联调结果
+
+**（1）2026 年 12 月 6 日：网站基础功能联调**
 
 截至 2026 年 12 月 6 日，已完成以下测试：
 
@@ -164,6 +170,31 @@ DOI：10.1109/TIFS.2023.3236456
 `results/integration_test_2026-12-06/`
 
 该目录包含方法列表、方法详情、嵌入成功、提取成功的截图，以及提取报告和恢复结果。
+
+**（2）2026 年 12 月 13 日：六种音频裁剪情况测试**
+
+在完成基础网页联调后，进一步通过课程网站对六种音频裁剪情况进行了测试，检查不同音频保留位置和保留时长下的水印提取与恢复能力。
+
+测试结果如下：
+
+| 测试编号 | 匹配片段数 | 直接提取比特数 | 最终恢复比特数 | 错误比特数 | BER |
+|---|---:|---:|---:|---:|---:|
+| T01 | 128 | 4096 | 4096 | 0 | 0.0 |
+| T02 | 84 | 2688 | 4096 | 0 | 0.0 |
+| T03 | 86 | 2752 | 4096 | 0 | 0.0 |
+| T04 | 42 | 1344 | 4096 | 0 | 0.0 |
+| T05 | 43 | 1376 | 4096 | 0 | 0.0 |
+| T06 | 41 | 1312 | 4096 | 0 | 0.0 |
+
+六种测试情况下，系统最终均恢复了完整的 4096 位水印，与原始参考水印比较后，错误比特数均为 0，BER 均为 0.0。
+
+相关测试数据和分析报告保存在：
+
+`algorithms/a076_audio_watermark/website_tests/`
+
+该目录包含六组测试 JSON 文件、实验结果汇总表 `website_test_results.csv` 和实验报告 `website_test_report.md`。
+
+以上结果表明，当前网站集成实现能够完成水印嵌入、提取及本次六种音频裁剪情况下的水印恢复测试。
 
 ## 6. 项目运行方式
 
@@ -202,10 +233,15 @@ npm test
 cd algorithms\a076_audio_watermark
 ```
 
-安装依赖并启动服务：
+安装依赖：
 
 ```powershell
 py -m pip install -r requirements.txt
+```
+
+启动本地算法服务：
+
+```powershell
 py server.py
 ```
 
@@ -213,13 +249,54 @@ py server.py
 
 `http://127.0.0.1:8000/health`
 
-注意：上述命令用于本地运行算法服务。课程前端当前配置连接的是已部署的云端 API。
+注意：上述命令用于在本地运行算法服务。课程前端当前配置连接的是已部署的云端 API，而不是上述本地地址。
 
 ### 6.3 从新下载的仓库复跑
 
-在算法目录安装依赖后，运行 py prepare_demo.py，再运行 py verify.py。准备脚本从仓库 public/samples 中的 WAV 和方法配置中的水印生成本地材料和配套密钥，已有文件会保留。verify.py 也会自动完成准备，成功后显示 All checks passed。
+在项目根目录进入算法目录：
 
-服务器通过 systemd 服务 a076 运行，项目目录为 /root/a076。服务状态用 systemctl status a076 检查，更新后用 systemctl restart a076 重启，日志用 journalctl -u a076 -n 50 查看。
+```powershell
+cd algorithms\a076_audio_watermark
+```
+
+安装依赖后，运行：
+
+```powershell
+py prepare_demo.py
+py verify.py
+```
+
+`prepare_demo.py` 根据仓库中的公开音频样例和方法配置准备演示所需的文件及配套密钥。已有文件会保留。
+
+`verify.py` 也会自动执行必要的演示材料准备，并进行算法及接口验证。验证成功后显示：
+
+`All checks passed`
+
+验证过程可能需要几分钟
+
+### 6.4 云端服务管理
+
+云端服务通过 systemd 服务 `a076` 运行，项目目录为 `/root/a076`。
+
+检查服务状态：
+
+```bash
+systemctl status a076
+```
+
+更新代码或配置后重启服务：
+
+```bash
+systemctl restart a076
+```
+
+查看最近的运行日志：
+
+```bash
+journalctl -u a076 -n 50
+```
+
+以上命令用于管理华为云服务器上的算法服务。
 
 ## 7. 项目文件说明
 
@@ -231,22 +308,33 @@ public/
 └── samples/
     └── a076_audio_watermark/
         ├── original.wav
-        └── marked.wav
+        ├── marked.wav
+        └── watermark.txt
 
 algorithms/
 └── a076_audio_watermark/
     ├── crop_extract.py
     ├── watermark.py
     ├── server.py
+    ├── prepare_demo.py
     ├── verify.py
     ├── Dockerfile
     ├── requirements.txt
     ├── README.md
     ├── verification.json
-    └── results/
-        ├── experiment_report.md
-        ├── experiment_results.csv
-        └── T01–T06 实验结果文件
+    ├── results/
+    │   ├── experiment_report.md
+    │   ├── experiment_results.csv
+    │   └── T01–T06 实验结果文件
+    └── website_tests/
+        ├── T01_uncut.json
+        ├── T02_remove_start_10s.json
+        ├── T03_remove_end_10s.json
+        ├── T04_middle_10s.json
+        ├── T05_beginning_10s.json
+        ├── T06_ending_10s.json
+        ├── website_test_report.md
+        └── website_test_results.csv
 
 results/
 └── integration_test_2026-12-06/
@@ -258,12 +346,22 @@ results/
     └── recovered.txt
 ```
 
+其中：
+
+其中：
+
+- `public/`：课程平台使用的方法配置和公开演示样例。
+- `algorithms/a076_audio_watermark/`：A076 算法实现、接口服务和部署相关文件。
+- `algorithms/a076_audio_watermark/results/`：算法侧实验记录及结果文件。
+- `algorithms/a076_audio_watermark/website_tests/`：2026 年 12 月 13 日完成的六种音频裁剪测试结果。
+- `results/integration_test_2026-12-06/`：2026 年 12 月 6 日完成的早期网站集成测试截图和结果文件。
+
 ## 8. 总结
 
-本项目完成了 A076 音频水印算法的部分复现，实现了音频水印嵌入、裁剪定位与水印恢复，并通过六种裁剪实验验证了当前实现的基本功能。
+本项目完成了 A076 音频水印算法的部分复现，实现了音频水印嵌入、音频裁剪定位及水印恢复等功能。
 
-同时，项目已接入课程算法研究平台，完成了前端页面、云端 API、音频上传、处理结果下载及手机端访问测试。
+项目已接入课程算法研究平台，实现了前端页面、云端 API、音频上传、处理结果下载及手机端访问等功能。
 
-后续仍需进一步测试真实音频、噪声、压缩和其他音频处理条件，以更全面地评估系统性能。
+通过六种音频裁剪情况的测试，当前实现均成功恢复了完整的 4096 位水印，与原始参考水印比较后，错误比特数均为 0，BER 均为 0.0。
 
-项目汇报将如实说明当前实现与原论文的差异，以及已经完成和仍待验证的部分。
+目前实验主要集中在合成音频和无额外干扰的裁剪场景。真实音频、噪声干扰、音频压缩、重采样及播放速度变化等情况仍需进一步测试。
