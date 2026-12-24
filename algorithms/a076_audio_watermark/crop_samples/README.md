@@ -36,10 +36,10 @@
 
 本目录提供 `make_crops.py` 脚本，用于重新生成六组裁剪音频，并检查已有文件是否与重新生成的结果完全一致。
 
-在项目根目录或脚本所在目录，根据实际文件位置运行：
+在项目根目录运行：
 
 ```powershell
-py make_crops.py
+py algorithms/a076_audio_watermark/crop_samples/make_crops.py
 ```
 
 脚本不会覆盖已有的测试音频文件，只报告重新生成的结果与现有文件是否逐字节一致。

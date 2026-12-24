@@ -23,7 +23,15 @@ marked = read_wav(ROOT / "data/watermarked/marked.wav")
 expected = read_bits(ROOT / "watermark/watermark.txt")
 key = read_bits(ROOT / "crop_key.txt")
 records = []
+# These are the six checked-in fixtures used by the final report.
+sample_directory = ROOT / "crop_samples"
+final_cases = [
+    (path.stem, read_wav(path))
+    for path in sorted(sample_directory.glob("T0[1-6]_*.wav"))
+]
+assert len(final_cases) == 6, "缺少最终报告使用的六组裁剪样例"
 for name, attacked in [
+    *final_cases,
     ("remove_start_5s", read_wav(ROOT / "data/cropped/marked_remove_start.wav")),
     ("middle_10_20s", read_wav(ROOT / "data/cropped/marked_middle.wav")),
     ("retain_last_3s", marked[27 * 44100:]),

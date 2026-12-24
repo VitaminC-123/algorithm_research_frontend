@@ -1,5 +1,7 @@
 # A076 抗裁剪音频水印部分复现
 
+> **下载后运行**：请选择 `group_a076_submission` 分支，先按 [本机验收步骤](docs/A076_LOCAL_RUN.md) 启动后端，再运行 `npm ci`、`npm run dev:local`。本机模式无需云服务器在线。安装、构建和现有功能的自动检查见 [Actions](https://github.com/VitaminC-123/algorithm_research_frontend/actions/workflows/a076-check.yml)。
+
 ## 1. 项目简介
 
 本项目选择 IEEE Transactions on Information Forensics and Security（TIFS）2023 年论文：
@@ -205,7 +207,7 @@ DOI：10.1109/TIFS.2023.3236456
 在项目根目录打开 PowerShell：
 
 ```powershell
-npm install
+npm ci
 npm run dev
 ```
 
@@ -249,7 +251,7 @@ py server.py
 
 `http://127.0.0.1:8000/health`
 
-注意：上述命令用于在本地运行算法服务。课程前端当前配置连接的是已部署的云端 API，而不是上述本地地址。
+注意：`npm run dev` 连接配置中的云端 API；老师在本机验收请运行 `npm run dev:local`，使前端连接上述本机算法服务。完整双终端步骤及 Linux 命令见 [本机验收说明](docs/A076_LOCAL_RUN.md)。
 
 ### 6.3 从新下载的仓库复跑
 

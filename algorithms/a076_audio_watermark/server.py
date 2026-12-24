@@ -23,6 +23,7 @@ RESULTS.mkdir(exist_ok=True)
 LOCK = threading.Lock()
 METHOD_ID = "a076_audio_watermark"
 MAX_BODY = 24 * 1024 * 1024
+UPLOAD_TIMEOUT_SECONDS = 30
 PUBLIC_BASE = os.environ.get("PUBLIC_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
 
 
@@ -114,7 +115,11 @@ class Handler(BaseHTTPRequestHandler):
         folder = None
         owns_lock = True
         try:
+            self.connection.settimeout(UPLOAD_TIMEOUT_SECONDS)
             raw = self.rfile.read(size)
+            self.connection.settimeout(None)
+            if len(raw) != size:
+                raise ValueError("上传未完成，请重新上传")
             message = BytesParser(policy=policy.default).parsebytes(
                 ("Content-Type: " + content_type + "\r\nMIME-Version: 1.0\r\n\r\n").encode("ascii") + raw
             )
@@ -169,17 +174,22 @@ class Handler(BaseHTTPRequestHandler):
                  "url": f"{PUBLIC_BASE}/files/{task}/{filename}"}
                 for kind, label, filename in artifacts
             ]})
+        except TimeoutError:
+            self.close_connection = True
+            self.respond(408, {"error": "上传超时，请重新上传"})
         except (ValueError, KeyError, UnicodeError, wave.Error, EOFError) as error:
             self.respond(400, {"error": str(error)})
         except Exception:
             self.log_error("算法处理失败")
             self.respond(500, {"error": "服务处理失败，请检查服务端日志和可用资源"})
         finally:
-            if folder:
-                for path in folder.glob("input_*"):
-                    path.unlink(missing_ok=True)
-            if owns_lock:
-                LOCK.release()
+            try:
+                if folder:
+                    for path in folder.glob("input_*"):
+                        path.unlink(missing_ok=True)
+            finally:
+                if owns_lock:
+                    LOCK.release()
 
 
 if __name__ == "__main__":
