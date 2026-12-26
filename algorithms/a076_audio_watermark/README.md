@@ -79,4 +79,4 @@ docker run -d --restart unless-stopped --name a076 -p 8000:8000 -e PUBLIC_BASE_U
 
 py verify.py 会重跑裁剪实验、静音和过短反例、HTTP 嵌入/提取、结果下载及错误请求，最终生成 verification.json。运行过程可能需要几分钟。
 
-本机验证结果可以交给 A 复跑并整理实验表。云端已上线并验证。A 的真实课程网页联调和更多真实音频实验仍需完成。汇报中应如实说明当前实现选择与验证范围。
+本机验证结果可以交给 A 复跑并整理实验表。云端已上线并验证。A 已完成的课程网页联调记录见仓库根目录 results/integration_test_2026-12-06 和本目录 website_tests；更多真实音频验证及拓展尝试的范围与限制见仓库根 README。汇报中应如实说明当前实现选择与验证范围。

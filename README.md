@@ -122,7 +122,7 @@ DOI：10.1109/TIFS.2023.3236456
 
 ### 5.1 前端接入
 
-本项目已将 A076 方法接入课程算法研究平台的本地 Fork。
+本项目已将 A076 方法接入课程提供的算法研究平台前端的本地 Fork。
 
 主要接入内容包括：
 
@@ -143,7 +143,7 @@ DOI：10.1109/TIFS.2023.3236456
 - 算法处理接口（POST）：`http://119.3.211.76:8000/process`
 - Method ID：`a076_audio_watermark`
 
-其中，`/health` 用于检查服务运行状态，`/process` 用于接收音频文件及相关参数，并执行水印嵌入或提取操作。
+其中，`/health` 用于检查服务运行状态，`/process` 用于接收音频文件及相关参数，并执行水印嵌入或提取操作。 这两个地址是算法接口，不是完整网页入口。调用本组云端服务时，在项目根目录运行 `npm ci` 和 `npm run dev`，打开终端显示的网页地址即可；此方式无需本机启动 Python 服务，但需先确认云端健康接口可访问。部署与联调情况见上述历史记录，当前可用性以实际访问为准。
 
 当前 API 使用 HTTP，尚未配置 HTTPS。若课程平台前端通过 HTTPS 访问，则需要进一步配置 HTTPS 接口，以满足浏览器的安全访问要求。
 
@@ -208,10 +208,10 @@ DOI：10.1109/TIFS.2023.3236456
 
 ```powershell
 npm ci
-npm run dev
+npm run dev:local
 ```
 
-在浏览器打开终端显示的本地地址。
+先按第 6.2 节在另一个终端启动本机算法服务并保持运行，再在浏览器打开终端显示的本地地址。
 
 构建项目：
 
@@ -227,7 +227,7 @@ npm test
 
 ### 6.2 算法服务运行
 
-算法服务支持 Python 3.10 及以上版本和项目依赖。云端使用 Python 3.10，本次本地复跑使用 Python 3.13。
+算法服务支持 Python 3.10–3.13 和项目依赖。云端使用 Python 3.10；2026 年 12 月 25 日本机验收使用 Python 3.12.14，详见 [验收记录](docs/A076_RUN_VERIFICATION.md)。主项目不使用神经网络模型，无需 `.pt` 权重文件。
 
 进入算法目录：
 
@@ -350,13 +350,13 @@ results/
 
 其中：
 
-其中：
-
 - `public/`：课程平台使用的方法配置和公开演示样例。
 - `algorithms/a076_audio_watermark/`：A076 算法实现、接口服务和部署相关文件。
 - `algorithms/a076_audio_watermark/results/`：算法侧实验记录及结果文件。
 - `algorithms/a076_audio_watermark/website_tests/`：2026 年 12 月 13 日完成的六种音频裁剪测试结果。
 - `results/integration_test_2026-12-06/`：2026 年 12 月 6 日完成的早期网站集成测试截图和结果文件。
+
+另有独立归档的 [拓展尝试](algorithms/a076_audio_watermark/robustness_tests/README.md) 与 [历史结果及限制](algorithms/a076_audio_watermark/robustness_tests/docs/EXPERIMENT_SUMMARY.md)，未达到通用抗压缩的目标。其完整复跑需要额外私有素材，主项目运行不依赖这些素材或拓展依赖。
 
 ## 8. 总结
 
