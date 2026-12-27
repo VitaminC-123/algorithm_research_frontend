@@ -32,18 +32,29 @@ python -m venv .venv
 
 ## 完整实验
 
-将组员提供的real_audio.zip放入本目录inputs/，安装图表依赖后执行：
+### 真实音频素材下载
+
+完整复现拓展鲁棒性实验需要额外的真实音频素材 `real_audio.zip`，其中包含 5 段真实音频。
+
+- 百度网盘下载链接：<https://pan.baidu.com/s/1PV8xhUJMvkxU6EVYLatrNQ?pwd=fg6j>
+- 提取码：`fg6j`
+
+下载后，请将 `real_audio.zip`（无需解压）放入本地 `robustness_tests/inputs/` 目录（没有该文件夹请新建）。该素材仅用于拓展实验，不需要上传到 GitHub，主项目的安装和运行也不依赖该素材。
+
+### 运行步骤
+
+在本目录安装图表依赖后执行：
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-report.txt
 .\.venv\Scripts\python.exe scripts/run_all.py --archive inputs/real_audio.zip --jobs 2
 ```
 
-归档应包含prepare_user_samples.py列出的五份音频条目。此数据未公开上传。完整计算耗时较长；若只核验代码是否能跑，先运行快速验证。批处理保留实际失败状态，不以假定BER填表，也不把重复裁剪当成独立录音样本。
+归档应包含 prepare_user_samples.py 列出的五份音频条目。此数据不随代码仓库上传，请通过上方网盘链接下载。完整计算耗时较长；若只核验代码是否能跑，先运行快速验证。批处理保留实际失败状态，不以假定 BER 填表，也不把重复裁剪当成独立录音样本。
 
-原方法使用adapter_local.py；容差0.3候选使用adapter_tolerance.py。候选结果保存在独立目录，不覆盖原方法330组数据。尚未做独立留出音频验证，也没有将候选部署到云端。
+原方法使用 adapter_local.py；容差 0.3 候选使用 adapter_tolerance.py。候选结果保存在独立目录，不覆盖原方法 330 组数据。尚未做独立留出音频验证，也没有将候选部署到云端。
 
-微信案例属于一份仓库合成示例，独立于五份真实音频。若需复跑微信案例，需在platform_tests/wechat_public_demo_20261220放入配套资料（发送前后视频及WAV、original.wav、crop_key.txt、marked_reference.wav、expected_watermark.txt、receipt_manifest.json及交接说明）；这些文件由本地完整实验材料提供，不随代码发布。运行scripts/run_wechat_case.py。只有原始数据齐备时才生成该案例结论；没有实际微信输入不模拟成平台结果。
+微信案例属于一份仓库合成示例，独立于五份真实音频。若需复跑微信案例，需在 platform_tests/wechat_public_demo_20261220 放入配套资料（发送前后视频及 WAV、original.wav、crop_key.txt、marked_reference.wav、expected_watermark.txt、receipt_manifest.json 及交接说明）；这些文件由本地完整实验材料提供，不随代码发布。运行 scripts/run_wechat_case.py。只有原始数据齐备时才生成该案例结论；没有实际微信输入不模拟成平台结果。
 
 ## 结果解释
 
