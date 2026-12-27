@@ -366,7 +366,7 @@ results/
 - `algorithms/a076_audio_watermark/website_tests/`：2026 年 12 月 13 日完成的六种音频裁剪测试结果。
 - `results/integration_test_2026-12-06/`：2026 年 12 月 6 日完成的早期网站集成测试截图和结果文件。
 - `algorithms/a076_audio_watermark/crop_samples/`：T01–T06 六组裁剪测试音频及生成脚本 make_crops.py。
-- `algorithms/a076_audio_watermark/robustness_tests/`：拓展尝试代码与历史结果，主项目运行不依赖该目录。
+- `algorithms/a076_audio_watermark/robustness_tests/`：音频压缩、格式转换等拓展鲁棒性实验代码与相关记录。该部分属于独立的拓展尝试，不影响主项目的运行。
 
 另有独立归档的 [拓展尝试](algorithms/a076_audio_watermark/robustness_tests/README.md) 与 [历史结果及限制](algorithms/a076_audio_watermark/robustness_tests/docs/EXPERIMENT_SUMMARY.md)，未达到通用抗压缩的目标。其完整复跑需要额外私有素材，主项目运行不依赖这些素材或拓展依赖。
 
